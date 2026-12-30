@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TerrariumKit — A Tiny Forest in Glass</title>
+<meta name="description" content="Plan a terrarium properly: layer calculator, plant picker, build checklist, watering log and plain-language guides. Free, no signup, works offline in your browser.">
+<link rel="icon" href="favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#faf3e7;color:#2b1a12;line-height:1.55}
+:root{--ink:#2b1a12;--paper:#faf3e7;--bronze:#b07a2e;--amber:#e8a33d;--terra:#c65d3a;--moss:#5a6b3a;--card:#fffaf0;--line:#e7d6bd}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:.2em 0}
+a{color:var(--terra)}button,input,select{font:inherit}
+#intro{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 35%,#6b4a24,#1d1109 70%);color:#faf3e7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .6s,visibility .6s;cursor:pointer}
+#intro.gone{opacity:0;visibility:hidden}
+#intro .jar{width:110px;height:150px;border:3px solid #e8c98a;border-radius:18px 18px 34px 34px;position:relative;overflow:hidden;animation:rise 1.2s ease both}
+#intro .jar i{position:absolute;left:0;right:0;bottom:0;display:block}
+#intro .jar i:nth-child(1){height:22px;background:#8a6a48}#intro .jar i:nth-child(2){height:34px;background:#2b1a12;bottom:22px}#intro .jar i:nth-child(3){height:52px;background:#5a3d24;bottom:34px}
+#intro .leaf{position:absolute;bottom:82px;left:50%;width:14px;height:44px;background:#7a8b4a;border-radius:100% 0 100% 0;transform-origin:bottom;animation:sway 2s ease-in-out infinite alternate}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}@keyframes sway{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+#introTitle{font-size:clamp(2.6rem,9vw,5rem);letter-spacing:.02em}
+#introTitle span{display:inline-block;animation:pop .7s both}@keyframes pop{from{opacity:0;transform:translateY(18px) rotate(-4deg)}}
+.bar{width:min(320px,70vw);height:5px;background:#ffffff33;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--terra));animation:fill 3.6s linear both}@keyframes fill{from{width:0}to{width:100%}}
+header{position:sticky;top:0;z-index:20;background:#faf3e7ee;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:12px 5vw}
+.logo{font-family:Fraunces,serif;font-weight:800;font-size:1.4rem}.logo b{color:var(--terra)}
+nav{display:flex;gap:14px;flex-wrap:wrap}nav a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.92rem}
+.hero{padding:44px 5vw 20px;display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:center;max-width:1240px;margin:auto}
+.eyebrow{letter-spacing:.18em;text-transform:uppercase;color:var(--bronze);font-weight:800;font-size:.78rem}
+.hero h1{font-size:clamp(2.7rem,7vw,5.2rem)} .hero h1 em{color:var(--terra)}
+.lede{font-size:1.12rem;max-width:36rem}.helper{background:#f3e3c8;border-left:4px solid var(--amber);padding:12px 16px;border-radius:0 14px 14px 0}
+.photo{border-radius:28px;overflow:hidden;box-shadow:0 24px 60px #6b4a2433;position:relative;min-height:340px;background:linear-gradient(160deg,#d9b77c,#5a6b3a)}
+.photo img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;animation:ken 18s ease-in-out infinite alternate}
+@keyframes ken{from{transform:scale(1)}to{transform:scale(1.12) translate(-2%,2%)}}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}.stat b{font-family:Fraunces,serif;font-size:1.4rem;display:block}
+main{max-width:1240px;margin:auto;padding:10px 5vw 70px}
+section{padding:34px 0;border-top:1px solid var(--line)}section h2{font-size:clamp(1.9rem,4vw,2.8rem)}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:28px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 30px #6b4a2414}
+label{display:block;font-weight:700;margin:14px 0 5px}input,select{width:100%;padding:12px;border:1px solid #d8c29c;border-radius:12px;background:white}
+.btn{background:var(--ink);color:#faf3e7;border:0;border-radius:99px;padding:12px 20px;font-weight:800;cursor:pointer;transition:.2s}.btn:hover{transform:translateY(-2px);background:var(--terra)}
+.btn.alt{background:#f3e3c8;color:var(--ink)}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid #d8c29c;background:white;border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:700}.chip.on{background:var(--ink);color:#faf3e7}
+/* signature: stratum jar */
+.jarwrap{position:sticky;top:86px;text-align:center}
+.bigjar{margin:auto;width:min(300px,80vw);height:430px;border:4px solid #c9a86a;border-radius:26px 26px 70px 70px;overflow:hidden;position:relative;background:linear-gradient(#fff8ec,#e9f0dc);box-shadow:inset 0 0 40px #b07a2e22,0 24px 50px #6b4a2426}
+.stratum{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.82rem;letter-spacing:.06em;transition:height .7s cubic-bezier(.2,.9,.3,1.2)}
+#layGravel{background:repeating-radial-gradient(circle at 20% 40%,#a98a63 0 6px,#7d6244 7px 12px)}
+#layChar{background:#241812}#laySoil{background:linear-gradient(#6b4a2f,#3d2817)}
+.canopy{position:absolute;left:0;right:0;top:18px;font-size:0}.canopy i{display:inline-block;width:34px;height:74px;margin:0 3px;background:linear-gradient(#8aa356,#4d6330);border-radius:100% 0 100% 0;transform-origin:bottom;animation:sway 3s ease-in-out infinite alternate}
+.canopy i:nth-child(even){animation-delay:-1.4s;height:56px;border-radius:0 100% 0 100%}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}td:last-child,th:last-child{text-align:right;font-weight:800}
+.big{font-family:Fraunces,serif;font-size:2rem}.verdict{font-size:1.05rem;background:#eef0dd;border-radius:14px;padding:14px;margin-top:14px}
+.plants{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.plant{background:white;border:1px solid var(--line);border-radius:18px;padding:16px;transition:.2s}.plant:hover{transform:translateY(-4px);box-shadow:0 14px 30px #6b4a2422}
+.plant h3{margin-top:0}.tag{display:inline-block;background:#f3e3c8;border-radius:99px;padding:2px 9px;font-size:.78rem;font-weight:800;margin:2px}
+.check{display:flex;gap:12px;align-items:flex-start;background:white;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;cursor:pointer}
+.check input{width:auto;margin-top:4px}.check.done{opacity:.65}.check.done b{text-decoration:line-through}
+.ring{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-family:Fraunces,serif;font-weight:800;background:conic-gradient(var(--terra) calc(var(--p)*1%),#eadfc8 0)}
+.ring span{background:var(--card);width:70px;height:70px;border-radius:50%;display:grid;place-items:center}
+.logitem{display:flex;justify-content:space-between;gap:12px;background:white;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}
+.guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+details{background:white;border:1px solid var(--line);border-radius:16px;padding:16px}summary{font-weight:800;cursor:pointer;font-family:Fraunces,serif;font-size:1.1rem}
+.quizopt{display:block;width:100%;text-align:left;margin:8px 0;background:white;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.quizopt.right{background:#e3ecd0;border-color:var(--moss)}.quizopt.wrong{background:#f6d9cf;border-color:var(--terra)}
+#coach{position:fixed;inset:auto 16px 16px auto;z-index:60;width:min(360px,calc(100vw - 32px));background:var(--ink);color:#faf3e7;border-radius:20px;padding:20px;box-shadow:0 24px 60px #0006;transform:translateY(24px);opacity:0;visibility:hidden;transition:.35s}
+#coach.open{transform:none;opacity:1;visibility:visible}#coach .btn{background:var(--amber);color:var(--ink)}
+footer{padding:34px 5vw;border-top:1px solid var(--line);text-align:center;color:#6b5540}
+@media(max-width:860px){.hero,.grid{grid-template-columns:1fr}.jarwrap{position:static}.photo{min-height:280px}nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="intro" role="button" aria-label="Skip intro"><div class="jar"><i></i><i></i><i></i><span class="leaf"></span></div><h1 id="introTitle"></h1><p>A tiny forest, in glass.</p><div class="bar"><i></i></div><p>Tap anywhere to skip</p></div>
+<header><div class="logo">Terrarium<b>Kit</b></div><nav><a href="#layers">Layers</a><a href="#plants">Plants</a><a href="#build">Build</a><a href="#log">My jars</a><a href="#quiz">Quiz</a><a href="#guides">Guides</a></nav></header>
+<div class="hero"><div><p class="eyebrow">Closed jar · open bowl · succulent dish</p><h1>A tiny forest <em>in glass.</em></h1>
+<p class="lede">Most terrariums die from two things: too much water, and layers guessed by eye. TerrariumKit works out the gravel, charcoal and soil for your exact vessel — then helps you pick plants that actually like your light.</p>
+<p class="helper"><b>New here?</b> Measure your jar across the middle, type it into the layer calculator below, and follow the build checklist. That is the whole job.</p>
+<div class="stats"><div class="stat"><b id="statPlants">12</b>plants to pick from</div><div class="stat"><b>8</b>build steps</div><div class="stat"><b id="statJars">0</b>jars in your log</div></div></div>
+<div class="photo"><img src="terrariumkit-hero.webp" alt="A lush terrarium jar in golden light" onerror="this.remove()"></div></div>
+<main>
+<section id="finder"><p class="eyebrow">Start here · 20 seconds</p><h2>Which terrarium suits your home?</h2>
+<div class="card"><p><b>1. How much light does the spot get?</b></p><div class="chips" id="lightChips">
+<button class="chip on" data-v="bright">Bright, no harsh sun</button><button class="chip" data-v="low">Low / away from window</button><button class="chip" data-v="sunny">Sunny windowsill</button></div>
+<p><b>2. How hands-off do you want it?</b></p><div class="chips" id="careChips">
+<button class="chip on" data-v="hands">Very — water rarely</button><button class="chip" data-v="weekly">I enjoy weekly care</button></div>
+<button class="btn" id="finderBtn">Recommend my terrarium</button><div class="verdict" id="finderOut">Pick your light and care style, then tap the button. In plain words: sunny + rare watering usually means succulents; bright indirect + hands-off means a closed jar.</div></div></section>
+
+<section id="layers"><p class="eyebrow">The layer calculator</p><h2>Layers, measured — not guessed.</h2>
+<p class="helper">Type your vessel size. The jar on the left redraws itself, and the table tells you exactly how much of each layer to buy or scoop.</p>
+<div class="grid"><div class="jarwrap"><div class="bigjar" aria-hidden="true"><div class="canopy"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="stratum" id="laySoil">SOIL</div><div class="stratum" id="layChar">CHARCOAL</div><div class="stratum" id="layGravel">GRAVEL</div></div>
+<p id="jarCaption"><b>20 cm</b> across · substrate <b>10.5 cm</b> deep</p></div>
+<div class="card">
+<label for="vtype">Terrarium type</label><select id="vtype"><option value="closed">Closed jar — tropical, humid</option><option value="open">Open bowl — tropical</option><option value="succulent">Open dish — succulents &amp; cacti</option></select>
+<label for="diam">Vessel width across the middle (cm)</label><input id="diam" type="number" min="6" max="80" value="20">
+<label for="height">Vessel height (cm)</label><input id="height" type="number" min="8" max="100" value="30">
+<table><thead><tr><th>Layer</th><th>Depth</th><th>You need</th></tr></thead><tbody id="layerBody"></tbody></table>
+<div class="stats"><div class="stat"><b id="plantCount">3</b>small plants fit</div><div class="stat"><b id="waterMl">132 ml</b>first watering</div><div class="stat"><b id="headroom">19.5 cm</b>room to grow</div></div>
+<div class="verdict" id="layerVerdict"></div>
+<h3 style="margin-top:22px">What will it cost?</h3>
+<label for="costVessel">Vessel price (₹)</label><input id="costVessel" type="number" min="0" value="450">
+<label for="costPlant">Price per plant (₹)</label><input id="costPlant" type="number" min="0" value="120">
+<label for="costSub">Gravel + charcoal + soil, total (₹)</label><input id="costSub" type="number" min="0" value="250">
+<p>Total to build: <span class="big" id="costTotal">₹1,060</span></p>
+<button class="btn alt" id="copyBtn">Copy my plan</button> <span id="copyMsg" role="status"></span>
+</div></div></section>
+
+<section id="plants"><p class="eyebrow">Plant picker</p><h2>Plants that like your light.</h2>
+<div class="chips" id="plantFilters"><button class="chip on" data-f="all">All 12</button><button class="chip" data-f="closed">Closed jar</button><button class="chip" data-f="open">Open bowl</button><button class="chip" data-f="succulent">Succulent dish</button><button class="chip" data-f="low">Low light</button><button class="chip" data-f="saved">Saved by me</button></div>
+<div class="plants" id="plantGrid"></div></section>
+
+<div class="photo" style="min-height:260px;margin:10px 0"><img src="terrariumkit-flatlay.webp" alt="Terrarium tools and layers laid out" onerror="this.remove()"></div>
+
+<section id="build"><p class="eyebrow">Build day</p><h2>Build it in eight calm steps.</h2>
+<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="ring" id="buildRing" style="--p:0"><span id="buildPct">0%</span></div>
+<p class="helper" style="flex:1;min-width:240px">Tick each step as you finish it. Your ticks are saved on this device, so you can pause for chai and come back.</p></div>
+<div id="checkList"></div><button class="btn alt" id="resetBuild">Reset checklist</button></section>
+
+<section id="log"><p class="eyebrow">My jars</p><h2>Your terrariums &amp; watering.</h2>
+<p class="helper">Closed jars sip water for weeks. Open bowls dry faster. Add each jar once — TerrariumKit works out when it next wants a drink.</p>
+<div class="grid" style="grid-template-columns:1fr 1fr"><div class="card">
+<label for="jarName">Jar name</label><input id="jarName" placeholder="e.g. Desk forest">
+<label for="jarType">Type</label><select id="jarType"><option value="closed">Closed jar</option><option value="open">Open bowl</option><option value="succulent">Succulent dish</option></select>
+<label for="jarDate">Last watered</label><input id="jarDate" type="date">
+<label for="jarCost">What it cost (₹)</label><input id="jarCost" type="number" min="0" value="0">
+<p><button class="btn" id="addJar">Add jar</button></p><p id="jarMsg" role="status"></p></div>
+<div><div class="stats"><div class="stat"><b id="logCount">0</b>jars</div><div class="stat"><b id="logCost">₹0</b>spent in total</div><div class="stat"><b id="logDue">0</b>want water now</div></div>
+<div id="jarList"></div></div></div></section>
+
+<section id="quiz"><p class="eyebrow">Two-minute quiz</p><h2>Can you keep it alive?</h2>
+<div class="card"><p id="quizMeta">Question 1 of 6 · Score 0</p><h3 id="quizQ"></h3><div id="quizOpts"></div><p id="quizWhy" role="status"></p>
+<button class="btn" id="quizNext" style="display:none">Next question</button> <button class="btn alt" id="quizRestart">Restart quiz</button>
+<p>Best score on this device: <b id="quizBest">—</b></p></div></section>
+
+<section id="guides"><p class="eyebrow">Plain-language guides</p><h2>Good to know, before it fogs up.</h2><div class="guides" id="guideGrid"></div>
+<p style="margin-top:26px"><button class="btn alt" id="eraseBtn">Erase everything saved here</button> <span id="eraseMsg"></span></p></section>
+</main>
+<footer>TerrariumKit · free, no signup · your data never leaves this browser (localStorage only).<br>Layer depths are a sensible starting point — always check soil moisture with a finger before watering.</footer>
+<div id="coach" role="dialog" aria-label="Welcome tour"><p class="eyebrow" style="color:var(--amber)" id="coachStep">Step 1 of 3</p><h3 id="coachTitle"></h3><p id="coachText"></p>
+<button class="btn" id="coachNext">Next</button> <button class="btn alt" id="coachSkip">Skip tour</button></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), KEY="terrariumkit_v1";
+let S={seenIntro:false,onboarded:false,saved:[],checks:{},jars:[],best:null};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+/* intro */
+$("introTitle").innerHTML="TerrariumKit".split("").map((c,i)=>'<span style="animation-delay:'+(i*70)+'ms">'+c+"</span>").join("");
+let introDone=false;
+function endIntro(){if(introDone)return;introDone=true;$("intro").classList.add("gone");const first=!S.seenIntro;S.seenIntro=true;save();if(first&&!S.onboarded)setTimeout(()=>showCoach(0),350);}
+$("intro").addEventListener("click",endIntro);
+setTimeout(endIntro,S.seenIntro?1400:3800);
+/* coach */
+const COACH=[["Measure your jar","Type its width into the layer calculator. The jar picture redraws and tells you how much gravel, charcoal and soil to scoop."],
+["Pick plants for your light","Sunny sill and shady corner want very different plants. Use the filters, and save the ones you like."],
+["Log it, then mostly leave it","Add your finished jar to My jars. Closed jars may not need water for a month — the log will tell you."]];
+let coachI=0;
+function showCoach(i){coachI=i;$("coach").classList.add("open");$("coachStep").textContent="Step "+(i+1)+" of 3";$("coachTitle").textContent=COACH[i][0];$("coachText").textContent=COACH[i][1];$("coachNext").textContent=i===2?"Start planning":"Next";}
+function closeCoach(){$("coach").classList.remove("open");S.onboarded=true;save();}
+$("coachNext").onclick=()=>coachI<2?showCoach(coachI+1):closeCoach();
+$("coachSkip").onclick=closeCoach;
+/* finder */
+let fLight="bright",fCare="hands";
+function chips(id,fn){$(id).addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;[...$(id).children].forEach(c=>c.classList.remove("on"));b.classList.add("on");fn(b.dataset.v||b.dataset.f);});}
+chips("lightChips",v=>fLight=v);chips("careChips",v=>fCare=v);
+$("finderBtn").onclick=()=>{
+ let t,why;
+ if(fLight==="sunny"){t="succulent";why="A sunny sill cooks a closed jar. An open succulent dish loves that sun and forgives rare watering.";}
+ else if(fLight==="low"){t="closed";why="Low light suits ferns, fittonia and moss in a closed jar, which also holds humidity so you water rarely.";}
+ else if(fCare==="hands"){t="closed";why="Bright indirect light plus hands-off care is the classic closed-jar recipe: it rains inside, so watering is a monthly job at most.";}
+ else{t="open";why="Bright indirect light and weekly care open up the prettiest option: an open tropical bowl you can prune and rearrange.";}
+ $("vtype").value=t;calc();
+ $("finderOut").innerHTML="<b>Your match: "+({closed:"a closed jar",open:"an open tropical bowl",succulent:"an open succulent dish"})[t]+".</b> "+why+" The calculator below is already set to it.";
+};
+/* layer calculator */
+const RECIPES={closed:{gravel:2.5,char:1,soil:7,waterPerL:60,label:"Closed jar"},
+open:{gravel:2,char:1,soil:6,waterPerL:80,label:"Open bowl"},
+succulent:{gravel:3,char:0.5,soil:5,waterPerL:30,label:"Succulent dish"}};
+let lastCalc=null;
+function calc(){
+ const type=$("vtype").value,r=RECIPES[type];
+ const d=Math.min(80,Math.max(6,+$("diam").value||20)),h=Math.min(100,Math.max(8,+$("height").value||30));
+ const area=Math.PI*(d/2)*(d/2);
+ const rows=[["Gravel / pebbles — drainage",r.gravel],["Activated charcoal — keeps it sweet",r.char],
+ [type==="succulent"?"Sandy succulent soil":"Potting soil + cocopeat",r.soil]];
+ let totalDepth=0;
+ $("layerBody").innerHTML=rows.map(x=>{totalDepth+=x[1];const vol=area*x[1]/1000;
+  return "<tr><td>"+x[0]+"</td><td>"+x[1]+" cm</td><td>"+vol.toFixed(2)+" L</td></tr>";}).join("");
+ const soilL=area*r.soil/1000,water=Math.round(soilL*r.waterPerL);
+ const plants=Math.max(1,Math.floor(area/90)),head=Math.max(0,h-totalDepth);
+ $("plantCount").textContent=plants;$("waterMl").textContent=water+" ml";$("headroom").textContent=head.toFixed(1)+" cm";
+ $("jarCaption").innerHTML="<b>"+d+" cm</b> across · substrate <b>"+totalDepth.toFixed(1)+" cm</b> deep";
+ const px=430/Math.max(h,totalDepth+8);
+ $("layGravel").style.height=(r.gravel*px)+"px";
+ $("layChar").style.height=(r.char*px)+"px";$("layChar").style.bottom=(r.gravel*px)+"px";
+ $("laySoil").style.height=(r.soil*px)+"px";$("laySoil").style.bottom=((r.gravel+r.char)*px)+"px";
+ $("layerVerdict").innerHTML=head<8?"<b>Careful:</b> only "+head.toFixed(1)+" cm of growing room. Pick a taller vessel or very small plants, or roots will hit the lid within months."
+ :"<b>That works.</b> "+totalDepth.toFixed(1)+" cm of layers in a "+h+" cm vessel leaves "+head.toFixed(1)+" cm for plants to grow into. Water once with about "+water+" ml, then wait and watch the glass.";
+ const cost=(+$("costVessel").value||0)+plants*(+$("costPlant").value||0)+(+$("costSub").value||0);
+ $("costTotal").textContent=inr(cost);
+ lastCalc={type,d,h,totalDepth,plants,water,head,cost,rows:rows.map(x=>[x[0],x[1],(area*x[1]/1000).toFixed(2)])};
+}
+["vtype","diam","height","costVessel","costPlant","costSub"].forEach(id=>{$(id).addEventListener("input",calc);$(id).addEventListener("change",calc);});
+$("copyBtn").onclick=async()=>{if(!lastCalc)return;const c=lastCalc;
+ const text="TerrariumKit plan — "+RECIPES[c.type].label+", "+c.d+" cm wide x "+c.h+" cm tall\n"+
+ c.rows.map(r=>"- "+r[0]+": "+r[1]+" cm deep, about "+r[2]+" L").join("\n")+
+ "\nPlants: "+c.plants+" small · First watering: "+c.water+" ml · Growing room: "+c.head.toFixed(1)+" cm · Estimated cost: "+inr(c.cost);
+ try{await navigator.clipboard.writeText(text);$("copyMsg").textContent="Copied — paste it anywhere.";}
+ catch(e){$("copyMsg").textContent=text;}};
+/* plants */
+const PLANTS=[
+["Fittonia (nerve plant)","closed","low","Loves humidity, wilts dramatically then recovers after a drink. The classic closed-jar plant."],
+["Button fern","closed","low","Fine, feathery fronds for a forest floor. Keep it humid and out of harsh sun."],
+["Cushion moss","closed","low","Living carpet. Press it onto damp soil; it greens up within days."],
+["Peperomia","closed","bright","Waxy little leaves, slow growing, very forgiving in a jar."],
+["Pilea glauca","closed","bright","Trails over rocks like a waterfall. Pinch tips to keep it bushy."],
+["Baby tears","open","bright","Tiny round leaves that knit into a mat. Trim often — it is enthusiastic."],
+["Polka dot plant","open","bright","Pink-speckled leaves; pinch the tops or it grows leggy toward light."],
+["Mini monstera cutting","open","bright","A rooted cutting gives instant jungle height in a big bowl."],
+["Echeveria","succulent","sunny","Rosette that wants sun, gritty soil and almost no water. Never mist it."],
+["Haworthia","succulent","bright","Striped, slow, and happy in bright indirect light — the easy succulent."],
+["Jade plant","succulent","sunny","Grows into a tiny tree over years. Water only when leaves feel soft."],
+["Air plant (tillandsia)","open","bright","No soil at all — perch it on a rock, soak it weekly, shake dry."]];
+let plantFilter="all";
+function renderPlants(){
+ const list=PLANTS.filter(p=>plantFilter==="all"||p[1]===plantFilter||p[2]===plantFilter||(plantFilter==="saved"&&S.saved.includes(p[0])));
+ $("plantGrid").innerHTML=list.length?list.map(p=>'<article class="plant"><h3>'+p[0]+'</h3><span class="tag">'+({closed:"Closed jar",open:"Open bowl",succulent:"Succulent dish"})[p[1]]+'</span><span class="tag">'+({low:"Low light",bright:"Bright indirect",sunny:"Sunny"})[p[2]]+'</span><p>'+p[3]+'</p><button class="btn alt" data-save="'+p[0]+'">'+(S.saved.includes(p[0])?"Saved ✓":"Save plant")+'</button></article>').join("")
+ :'<p class="helper">Nothing saved yet — tap “Save plant” on any plant and it will wait for you here.</p>';
+}
+$("plantGrid").addEventListener("click",e=>{const b=e.target.closest("[data-save]");if(!b)return;const n=b.dataset.save;
+ S.saved=S.saved.includes(n)?S.saved.filter(x=>x!==n):[...S.saved,n];save();renderPlants();});
+chips("plantFilters",v=>{plantFilter=v;renderPlants();});
+/* checklist */
+const STEPS=[["Wash the vessel","Warm soapy water, rinse well. A clean jar means no algae film later."],
+["Gravel first","Add the drainage layer from the calculator and level it with a spoon."],
+["Charcoal sprinkle","A thin layer over the gravel. It absorbs smells in a sealed jar."],
+["Soil, slightly damp","Add soil, mist it lightly, and shape little hills — flat looks boring."],
+["Plant, tallest first","Dig small holes with chopsticks, tuck roots in, firm gently."],
+["Moss and finishing touches","Press moss onto bare soil. Add a stone or two, not a gift shop."],
+["First watering","Pour slowly around the edges — about the ml the calculator said."],
+["Close, watch, wait","Lid on (closed jars). Light fog in the morning is perfect; dripping walls mean open the lid for a day."]];
+function renderChecks(){
+ $("checkList").innerHTML=STEPS.map((s,i)=>'<label class="check'+(S.checks[i]?" done":"")+'"><input type="checkbox" data-i="'+i+'"'+(S.checks[i]?" checked":"")+'><span><b>'+(i+1)+". "+s[0]+"</b><br>"+s[1]+"</span></label>").join("");
+ const done=STEPS.filter((_,i)=>S.checks[i]).length,pct=Math.round(done/STEPS.length*100);
+ $("buildRing").style.setProperty("--p",pct);$("buildPct").textContent=pct+"%";
+}
+$("checkList").addEventListener("change",e=>{const c=e.target.closest("input[data-i]");if(!c)return;S.checks[c.dataset.i]=c.checked;save();renderChecks();});
+$("resetBuild").onclick=()=>{S.checks={};save();renderChecks();};
+/* jar log */
+const INTERVAL={closed:30,open:7,succulent:14};
+function daysSince(dateStr){const t=new Date(dateStr+"T00:00:00");if(isNaN(t))return 0;return Math.floor((Date.now()-t.getTime())/86400000);}
+function renderJars(){
+ let due=0,cost=0;
+ $("jarList").innerHTML=S.jars.length?S.jars.map((j,i)=>{cost+=+j.cost||0;const since=daysSince(j.date),left=INTERVAL[j.type]-since;if(left<=0)due++;
+  return '<div class="logitem"><div><b>'+j.name+'</b><br>'+RECIPES[j.type].label+" · last watered "+j.date+" ("+since+" days ago)<br>"+
+  (left<=0?'<b style="color:var(--terra)">Water it now — check the soil first.</b>':"Next drink in about "+left+" days.")+
+  '</div><div><button class="btn alt" data-water="'+i+'">Watered today</button> <button class="btn alt" data-del="'+i+'">Delete</button></div></div>';}).join("")
+ :'<p class="helper">No jars yet. Build one above, then add it here so watering never becomes guesswork.</p>';
+ $("logCount").textContent=S.jars.length;$("statJars").textContent=S.jars.length;$("logCost").textContent=inr(cost);$("logDue").textContent=due;
+}
+$("addJar").onclick=()=>{const name=$("jarName").value.trim(),date=$("jarDate").value;
+ if(!name){$("jarMsg").textContent="Give your jar a name first — future you will thank you.";return;}
+ if(!date){$("jarMsg").textContent="Pick the date you last watered it (today is fine).";return;}
+ S.jars.push({name,type:$("jarType").value,date,cost:+$("jarCost").value||0});save();renderJars();
+ $("jarName").value="";$("jarMsg").textContent="Added. It is in your log below.";};
+$("jarList").addEventListener("click",e=>{const w=e.target.closest("[data-water]"),d=e.target.closest("[data-del]");
+ if(w){S.jars[+w.dataset.water].date=new Date().toISOString().slice(0,10);save();renderJars();}
+ if(d){S.jars.splice(+d.dataset.del,1);save();renderJars();}});
+/* quiz */
+const QUIZ=[["Your closed jar's glass is dripping wet all day. What do you do?",["Add more water","Open the lid for a day to let excess moisture escape","Move it into direct sun"],1,"Light morning fog is healthy. Constant dripping means too much water inside — vent it."],
+["Why the gravel layer at the bottom?",["It looks pretty","It catches excess water away from roots","Plants eat it"],1,"There is no drainage hole in a jar, so gravel is the reservoir that stops roots rotting."],
+["Where should a closed fern jar live?",["Sunny windowsill","Bright indirect light, away from harsh sun","In a dark cupboard"],1,"Glass + direct sun = a tiny oven. Bright indirect light is the sweet spot."],
+["How often does a healthy closed jar usually need water?",["Every day","Every week","Every few weeks to months"],2,"It rains inside. Many closed jars go a month or more between drinks."],
+["Your succulent's leaves turn translucent and mushy. Likely cause?",["Too little water","Too much water","Too much light"],1,"Mushy translucent leaves are classic overwatering. Let it dry out completely."],
+["What does activated charcoal do?",["Feeds the plants","Absorbs odours and impurities","Makes soil heavier"],1,"In a sealed jar it keeps the little ecosystem smelling sweet."]];
+let qi=0,qScore=0,qAnswered=false;
+function renderQuiz(){$("quizMeta").textContent="Question "+(qi+1)+" of "+QUIZ.length+" · Score "+qScore;
+ $("quizQ").textContent=QUIZ[qi][0];$("quizWhy").textContent="";$("quizNext").style.display="none";qAnswered=false;
+ $("quizOpts").innerHTML=QUIZ[qi][1].map((o,i)=>'<button class="quizopt" data-o="'+i+'">'+o+"</button>").join("");
+ $("quizBest").textContent=S.best===null?"—":S.best+" / "+QUIZ.length;}
+$("quizOpts").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b||qAnswered)return;qAnswered=true;
+ const right=QUIZ[qi][2],picked=+b.dataset.o;
+ [...$("quizOpts").children].forEach((c,i)=>{if(i===right)c.classList.add("right");else if(i===picked)c.classList.add("wrong");});
+ if(picked===right)qScore++;
+ $("quizWhy").textContent=(picked===right?"Correct. ":"Not quite. ")+QUIZ[qi][3];
+ $("quizMeta").textContent="Question "+(qi+1)+" of "+QUIZ.length+" · Score "+qScore;
+ $("quizNext").textContent=qi===QUIZ.length-1?"See my result":"Next question";$("quizNext").style.display="";});
+$("quizNext").onclick=()=>{if(qi<QUIZ.length-1){qi++;renderQuiz();return;}
+ if(S.best===null||qScore>S.best){S.best=qScore;save();}
+ $("quizQ").textContent="You scored "+qScore+" / "+QUIZ.length+(qScore>=5?" — your forest is in safe hands.":qScore>=3?" — solid. Water less than you think.":" — reread the guides, then try again.");
+ $("quizOpts").innerHTML="";$("quizWhy").textContent="";$("quizNext").style.display="none";
+ $("quizBest").textContent=S.best+" / "+QUIZ.length;};
+$("quizRestart").onclick=()=>{qi=0;qScore=0;renderQuiz();};
+/* guides */
+const GUIDES=[["Fog on the glass","A light mist each morning that clears by afternoon means the water cycle is working. Walls streaming all day means vent the lid. No fog ever means it is too dry — add a few spoonfuls of water."],
+["The finger test","Before watering anything, push a finger 2 cm into the soil. Damp and cool? Walk away. Dry and dusty? Water slowly, a little at a time."],
+["Why plants rot","Roots need air as much as water. Soggy soil with no drainage suffocates them. That is why the gravel layer and restrained watering matter more than any fertiliser."],
+["Pruning a jungle","Pinch growing tips with clean scissors when plants touch the lid. It feels ruthless; it actually makes them bushier. Compost the cuttings or root them in water."],
+["Mould, the white fuzz","A little white fuzz on soil or wood is common in new jars and usually fades as springtails and balance arrive. Remove mouldy leaves, vent more, water less."],
+["Springtails, your tiny crew","These harmless white specks eat mould and decaying leaves. Many keepers add them on purpose — they are the clean-up crew of a closed jar."]];
+$("guideGrid").innerHTML=GUIDES.map(g=>"<details><summary>"+g[0]+"</summary><p>"+g[1]+"</p></details>").join("");
+/* erase */
+let eraseArmed=false;
+$("eraseBtn").onclick=()=>{if(!eraseArmed){eraseArmed=true;$("eraseBtn").textContent="Tap again to erase everything";return;}
+ S={seenIntro:true,onboarded:true,saved:[],checks:{},jars:[],best:null};save();
+ renderPlants();renderChecks();renderJars();qi=0;qScore=0;renderQuiz();
+ $("eraseBtn").textContent="Erase everything saved here";eraseArmed=false;$("eraseMsg").textContent="Erased. Fresh soil, fresh start.";};
+/* init */
+$("jarDate").value=new Date().toISOString().slice(0,10);
+calc();renderPlants();renderChecks();renderJars();renderQuiz();
+</script></body></html>
