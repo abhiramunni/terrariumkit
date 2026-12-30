@@ -1,0 +1,6 @@
+TerrariumKit file manifest
+index.html — the whole app
+terrariumkit-hero.webp / terrariumkit-flatlay.webp — AI-generated photos
+qa-test.js — jsdom QA suite (54 assertions)
+README.md and guide .md files — documentation
+favicon.svg, 404.html, robots.txt, sitemap.xml, .nojekyll — site plumbing
